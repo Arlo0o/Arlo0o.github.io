@@ -1,6 +1,53 @@
 <!doctype html>
-<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>OmniNWM-fast</title><meta name="referrer" content="no-referrer">
-<link rel="canonical" href="https://omninwm-fast-project.bohan-li77.workers.dev/">
-<meta http-equiv="refresh" content="0;url=https://omninwm-fast-project.bohan-li77.workers.dev/">
-<p><a href="https://omninwm-fast-project.bohan-li77.workers.dev/">Open OmniNWM-fast</a></p></html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <title>OmniNWM-fast</title>
+  <link rel="canonical" href="https://omninwm-fast.pages.dev/">
+  <style>
+    * { box-sizing: border-box }
+    body { margin: 0; display: grid; place-items: center; min-height: 100svh; background: #f2f5f7;
+      color: #182b3c; font: 16px/1.55 -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif }
+    main { width: min(90vw, 400px); padding: 32px; background: white; border: 1px solid #d0dade; border-radius: 16px }
+    h1 { margin: 0; font-size: 32px; line-height: 1.2; letter-spacing: -.045em }
+    h1 em { color: #1b6473 }
+    p { margin: 12px 0 20px; color: #465c6a }
+    a { display: block; text-align: center; font-weight: 600; color: #1b6473; text-underline-offset: 3px }
+    #primary { padding: 10px; border-radius: 8px; color: white; background: #1b6473; text-decoration: none; margin-bottom: 16px }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>OmniNWM<em>-fast</em></h1>
+    <p role="status">Choose a connection to open the project.</p>
+    <a id="primary" href="https://omninwm-fast.pages.dev/">Open project</a>
+    <a id="secondary" href="https://omninwm-fast-project.bohan-li77.workers.dev/">Alternate connection</a>
+  </main>
+  <script>
+    const statusLine = document.querySelector('[role=status]');
+    const links = [...document.querySelectorAll('main a')];
+    for (const link of links) link.hash = location.hash;
+    async function check(link) {
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), 6000);
+      try {
+        const response = await fetch(new URL('/_status', link.href), {
+          method: 'HEAD', cache: 'no-store', credentials: 'omit', redirect: 'error', signal: controller.signal
+        });
+        if (response.status !== 204) throw new Error('Unavailable');
+        return link.href;
+      } finally {
+        clearTimeout(timer);
+      }
+    }
+    statusLine.textContent = 'Opening the project…';
+    const backup = new Promise(resolve => setTimeout(resolve, 1200)).then(() => check(links[1]));
+    Promise.any([check(links[0]), backup]).then(
+      url => location.replace(url),
+      () => { statusLine.textContent = 'Automatic connection failed. Try either link below.'; }
+    );
+  </script>
+</body>
+</html>
