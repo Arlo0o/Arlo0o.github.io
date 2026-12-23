@@ -3,51 +3,49 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#eef4f6">
   <meta name="referrer" content="no-referrer">
-  <title>OmniNWM-fast</title>
-  <link rel="canonical" href="https://omninwm-fast.pages.dev/">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; object-src 'none'; form-action 'none'; base-uri 'none'; style-src 'unsafe-inline'; img-src 'self' data:">
+  <title>OmniNWM-fast · Project access</title>
+  <link rel="icon" href="data:,">
   <style>
     * { box-sizing: border-box }
-    body { margin: 0; display: grid; place-items: center; min-height: 100svh; background: #f2f5f7;
-      color: #182b3c; font: 16px/1.55 -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif }
-    main { width: min(90vw, 400px); padding: 32px; background: white; border: 1px solid #d0dade; border-radius: 16px }
-    h1 { margin: 0; font-size: 32px; line-height: 1.2; letter-spacing: -.045em }
-    h1 em { color: #1b6473 }
-    p { margin: 12px 0 20px; color: #465c6a }
-    a { display: block; text-align: center; font-weight: 600; color: #1b6473; text-underline-offset: 3px }
-    #primary { padding: 10px; border-radius: 8px; color: white; background: #1b6473; text-decoration: none; margin-bottom: 16px }
+    body { margin:0; min-height:100svh; display:grid; place-items:center; color:#153344;
+      background: radial-gradient(ellipse at 18% 12%,#f8fbfc,transparent 65%),#edf3f5;
+      font:16px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif }
+    main { width:min(calc(100vw - 32px),420px); padding:clamp(24px,6vw,40px); background:#fff;
+      border-radius:24px; box-shadow:0 12px 54px #233e4d0d; border:1px solid #d8e4e9 }
+    header { display:flex; align-items:center; gap:11px }
+    h1 { margin:0; font-size:clamp(26px,6vw,32px); line-height:1.15; letter-spacing:-.05em }
+    em { color:#117572 }
+    label { display:block; padding:32px 0 8px; font-size:14px; font-weight:600 }
+    input,button { width:100%; border-radius:10px; padding:13px 16px; line-height:1.45; font:inherit }
+    input { background:#f9fbfc; border:1px solid #c5d6de; color:inherit }
+    input:focus-visible,button:focus-visible { outline:3px solid #91dad7; outline-offset:2px }
+    button { margin-top:16px; background:#124958; color:white; cursor:pointer; font-weight:600; border:none }
+    button:hover { background:#116465 }
+    button:disabled { opacity:.65; cursor:wait }
+    p { margin:14px 0 0; font-size:13px; color:#506978; text-align:center }
+    [data-error] { color:#a53430 }
   </style>
+  <script src="./unlock.js?v=b698c324b27434bf" defer></script>
 </head>
 <body>
   <main>
-    <h1>OmniNWM<em>-fast</em></h1>
-    <p role="status">Choose a connection to open the project.</p>
-    <a id="primary" href="https://omninwm-fast.pages.dev/">Open project</a>
-    <a id="secondary" href="https://omninwm-fast-project.bohan-li77.workers.dev/">Alternate connection</a>
+    <header>
+      <svg width="40" height="40" viewBox="0 0 64 64" aria-hidden="true">
+        <path fill="#183c50" d="M13.6 54.6 C4.1 51.6 2.5 43.6 5.4 33.6 L8.1 24.6 C11.8 12 22.9 5 37 5 H42 C56.2 5 62 13.1 59 24.3 L55.5 37 C51.9 50 42.2 57.8 28.5 58.7 C30.8 53.3 34.2 48.2 38.1 44 C42.1 40.1 44.3 37.4 46.1 31 L47.8 24.8 C49.2 19.8 46.8 17 41.3 17 H37.5 C29.4 17 23.4 21.3 21.4 28.9 L19.5 35.9 C18.4 40 18.9 42.5 21.2 44.5 C17.6 47.9 15.3 51.1 13.6 54.6 Z"/>
+        <path fill="#008b86" d="M6.7 59 C13.3 47.2 21.6 42.4 29.3 37.8 C35.4 34.1 38.9 31.4 38 25 C43.8 32.1 39.7 38.7 33.8 43.6 C27.7 48.8 24.2 53.8 22.7 59 Z"/>
+      </svg>
+      <h1>OmniNWM<em>-fast</em></h1>
+    </header>
+    <form>
+      <label for="password">Project password</label>
+      <input type="password" id="password" autocomplete="current-password" required autofocus>
+      <button disabled>View project</button>
+      <p id="status" aria-live="polite">Preparing secure access…</p>
+    </form>
+    <noscript>Enable JavaScript to open the project.</noscript>
   </main>
-  <script>
-    const statusLine = document.querySelector('[role=status]');
-    const links = [...document.querySelectorAll('main a')];
-    for (const link of links) link.hash = location.hash;
-    async function check(link) {
-      const controller = new AbortController();
-      const timer = setTimeout(() => controller.abort(), 6000);
-      try {
-        const response = await fetch(new URL('/_status', link.href), {
-          method: 'HEAD', cache: 'no-store', credentials: 'omit', redirect: 'error', signal: controller.signal
-        });
-        if (response.status !== 204) throw new Error('Unavailable');
-        return link.href;
-      } finally {
-        clearTimeout(timer);
-      }
-    }
-    statusLine.textContent = 'Opening the project…';
-    const backup = new Promise(resolve => setTimeout(resolve, 1200)).then(() => check(links[1]));
-    Promise.any([check(links[0]), backup]).then(
-      url => location.replace(url),
-      () => { statusLine.textContent = 'Automatic connection failed. Try either link below.'; }
-    );
-  </script>
 </body>
 </html>
