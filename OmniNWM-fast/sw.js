@@ -1,7 +1,7 @@
 'use strict';
 // No upstream service. All virtual project URLs live inside this registration.
 const base = self.registration.scope;
-const version = '2408cd3753603d16';
+const version = '34ff66c572483538';
 const encoder = new TextEncoder();
 const ttl = 24 * 60 * 60 * 1000;
 const cacheLimit = 40 * 1024 * 1024;
