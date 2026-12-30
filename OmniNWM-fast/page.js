@@ -118,3 +118,23 @@ async function mountStreet() {
   sync();
 }
 mountStreet().catch(() => {});
+
+const copyBibtex = $('#copy-bibtex');
+let copyReset;
+copyBibtex.addEventListener('click', async () => {
+  const code = $('#bibtex');
+  const label = copyBibtex.querySelector('span');
+  try {
+    await navigator.clipboard.writeText(code.textContent);
+    label.textContent = 'Copied';
+  } catch {
+    const range = document.createRange();
+    range.selectNodeContents(code);
+    const selection = window.getSelection();
+    selection.removeAllRanges();
+    selection.addRange(range);
+    label.textContent = document.execCommand('copy') ? 'Copied' : 'Text selected';
+  }
+  clearTimeout(copyReset);
+  copyReset = setTimeout(() => { label.textContent = 'Copy BibTeX'; }, 2200);
+});
