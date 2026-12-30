@@ -101,16 +101,9 @@ figure{margin-top:22px}
 
 strong{display:block;color:var(--ink);font-size:clamp(30px,3vw,40px);font-weight:650;letter-spacing:-.045em;margin-bottom:4px;font-variant-numeric:tabular-nums}
 
-.reference-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:20px}
-#copy-bibtex{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:42px;padding:0 16px;border:1px solid var(--line2);border-radius:99px;color:var(--teal);font-size:14px;font-weight:600}
-#copy-bibtex svg{width:16px;height:16px}
-#copy-bibtex:hover{background:#e4eff1;border-color:var(--teal)}
-#reference pre{margin:0;padding:clamp(16px,3vw,32px);border:1px solid var(--line);border-radius:16px;background:var(--panel);white-space:pre-wrap;overflow-wrap:anywhere;color:#314859}
-#bibtex{font:clamp(12px,1.2vw,15px)/1.7 var(--mono);user-select:all}
 @media(max-width:525px){
   .project-links{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
   .project-links a{justify-content:center}
-  #copy-bibtex{padding:0 12px;font-size:13px}
 }
 footer{background:#eaf0f3;margin-top:clamp(80px,9vw,120px);border-top:1px solid var(--line);font-size:14px;color:var(--sub)}
 footer .wrap{gap:26px;padding:30px 0;flex-wrap:wrap}
