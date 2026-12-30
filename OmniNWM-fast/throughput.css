@@ -1,0 +1,103 @@
+/* A common 0–25 FPS scale for generation. Other pipeline stages use separate units. */
+.throughput{
+  --wash:#e8f2f3;
+  border:1px solid var(--line2);border-radius:18px;overflow:hidden;
+  background:var(--panel);
+  font-variant-numeric:tabular-nums;
+}
+.speed-panel{display:grid;grid-template-columns:34% minmax(0,1fr);align-items:stretch}
+.speed-dial{
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  background:radial-gradient(circle,#7395a933 .8px,transparent .9px) center/13px 13px,
+             linear-gradient(145deg,#f6f9fa,#e9f0f4);
+  border-right:1px solid var(--line);padding:22px 10px 26px;
+}
+.speed-dial svg{width:min(100%,346px);height:auto;overflow:visible;stroke:none;fill:currentColor;text-anchor:middle}
+.dial-ticks{stroke:#8ba3b0;stroke-width:1.2}
+.dial-ticks .major{stroke:#537482;stroke-width:2}
+.dial-ticks text{font:500 12px var(--mono);fill:#506879;stroke:none}
+.dial-track,.dial-value{stroke-width:9;fill:none}
+#speed-gradient stop:first-child{stop-color:#536e87}
+#speed-gradient stop:nth-child(2){stop-color:#3a7a8a}
+#speed-gradient stop:last-child{stop-color:var(--teal)}
+.dial-track{stroke:#d5e0e6}
+.dial-value{stroke:url(#speed-gradient);stroke-dasharray:100;stroke-dashoffset:var(--unfilled)}
+.dial-tip{transform-origin:180px 164px;transform:rotate(var(--angle));fill:#fff;stroke:var(--teal);stroke-width:3}
+.dial-number{font-size:54px;font-weight:670;letter-spacing:-.045em;fill:var(--ink)}
+.dial-unit{fill:var(--teal);font:600 14px var(--mono);letter-spacing:.18em}
+.dial-model{margin-top:-7px;font-size:18px;font-weight:620;letter-spacing:-.025em}
+.speed-ratio{display:flex;align-items:center;gap:7px;margin-top:12px;color:var(--sub);font-size:14px}
+.speed-ratio output{font-size:19px;font-weight:650;color:var(--teal)}
+.speed-ratio select{width:auto;padding:5px 6px;color:var(--ink);border:1px solid var(--line2);background:var(--panel);border-radius:6px}
+.speed-plot-area{min-width:0;align-self:center;padding:28px clamp(20px,2.5vw,38px)}
+.speed-head{display:flex;justify-content:space-between;align-items:center;gap:6px 12px;flex-wrap:wrap;margin-bottom:20px}
+.speed-head h4{margin:0;font-size:21px;letter-spacing:-.025em;font-weight:620}
+.speed-head span,.speed-plot-area p{font-size:13px;color:var(--sub)}
+.speed-plot-area p{margin-top:16px}
+.speed-rows{display:grid;gap:5px}
+.speed-row{
+  display:grid;align-items:center;text-align:left;grid-template-columns:155px 60px 1fr 88px;gap:10px;
+  color:var(--ink);font-size:14px;width:100%;padding:13px 12px;border-radius:9px;border:1px solid transparent;
+}
+.speed-row:hover{background:#f1f5f7;border-color:var(--line2)}
+.speed-row[aria-pressed=true]{border-color:#8ab0b8;background:var(--wash);color:var(--ink)}
+.speed-name{display:flex;align-items:center;gap:10px;font-weight:570}
+.speed-name:before{content:'';height:9px;width:9px;border-radius:50%;box-shadow:0 0 0 1px #718994;flex:none}
+.speed-row[aria-pressed=true] .speed-name:before{background:var(--teal);box-shadow:0 0 0 2px var(--wash),0 0 0 3px var(--teal)}
+.speed-steps{color:var(--sub);font-size:13px}
+.speed-row b{text-align:right;font:600 14px var(--mono);letter-spacing:-.03em}
+.speed-track{height:10px;border-radius:3px;background:#e0e8ed}
+.speed-track i{display:block;border-radius:inherit;height:100%;width:var(--percent);background:#778e9e;transform-origin:left}
+.speed-row.ours b,.speed-row[aria-pressed=true] b{color:var(--teal)}
+.ours .speed-track i{background:linear-gradient(90deg,#446e8b,var(--teal))}
+.pipeline-rates{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-top:1px solid var(--line2);background:#f7f9fa}
+.pipeline-rates>div{padding:23px clamp(14px,2vw,28px)}
+.pipeline-rates>div+div{border-left:1px solid var(--line2)}
+.pipeline-rates dt{display:flex;align-items:center;gap:9px;font-size:15px;font-weight:560;color:var(--ink)}
+.pipeline-rates svg{color:#53768c;stroke-width:1.5}
+.pipeline-rates dd:first-of-type{font-size:clamp(28px,2.6vw,37px);letter-spacing:-.04em;font-weight:620;margin:7px 0 2px}
+.pipeline-rates dd:last-child{font-size:13px;color:var(--muted)}
+.pipeline-rates [data-stage=query]{background:var(--wash)}
+.pipeline-rates [data-stage=query] :is(svg,dd:first-of-type){color:var(--teal)}
+.speed-data summary{cursor:pointer;color:var(--muted);font-size:14px;margin:14px 0}
+.speed-data summary:hover{color:var(--teal)}
+.speed-data+#sampling{margin-top:clamp(36px,4vw,54px)}
+@media(prefers-reduced-motion:no-preference){
+  .dial-value{transition:stroke-dashoffset .7s cubic-bezier(.2,.7,.25,1)}
+  .dial-tip{transition:transform .7s cubic-bezier(.2,.7,.25,1)}
+  .speed-track i{transition:transform .8s cubic-bezier(.2,.7,.25,1)}
+  .waiting .dial-tip{transform:rotate(-120deg)}
+  .waiting .dial-value{stroke-dashoffset:100}
+  .waiting .speed-track i{transform:scaleX(0)}
+}
+@media(max-width:1120px){
+  .pipeline-rates{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .pipeline-rates>div:nth-child(3){border-left:0}
+  .pipeline-rates>div:nth-child(n+3){border-top:1px solid var(--line2)}
+  .speed-row{grid-template-columns:148px 54px 1fr 83px;gap:6px;padding-inline:9px}
+}
+@media(max-width:940px){
+  .speed-panel{grid-template-columns:1fr}
+  .speed-dial{border-right:none;border-bottom:1px solid var(--line2);padding:16px 8px 22px}
+  .speed-dial svg{width:min(100%,292px)}
+}
+@media(max-width:620px){
+  .speed-plot-area{padding:18px 12px}
+  .speed-head{margin:0 4px 12px}
+  .speed-row{grid-template-columns:auto 1fr auto;gap:8px;padding:10px 8px}
+  .speed-row b{font-size:13px}
+  .speed-track{grid-column:1/-1;grid-row:2;height:7px}
+  .speed-name{font-size:13px;gap:7px}
+  .speed-steps{font-size:12px}
+  .pipeline-rates>div{padding:15px 12px}
+  .pipeline-rates dt{font-size:13px;display:block;min-height:66px;line-height:1.35}
+  .pipeline-rates svg{display:block;margin-bottom:8px}
+  .pipeline-rates dd:last-child{font-size:12px}
+  .pipeline-rates dd:first-of-type{margin-top:0}
+}
+@media(max-width:385px){
+  .speed-row{column-gap:5px;padding-inline:6px}
+  .speed-name{font-size:12px}
+  .speed-name:before{display:none}
+  .speed-row b{font-size:12px}
+}

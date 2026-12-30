@@ -3,49 +3,539 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#eef4f6">
-  <meta name="referrer" content="no-referrer">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; object-src 'none'; form-action 'none'; base-uri 'none'; style-src 'unsafe-inline'; img-src 'self' data:">
-  <title>OmniNWM-fast · Project access</title>
-  <link rel="icon" href="data:,">
-  <style>
-    * { box-sizing: border-box }
-    body { margin:0; min-height:100svh; display:grid; place-items:center; color:#153344;
-      background: radial-gradient(ellipse at 18% 12%,#f8fbfc,transparent 65%),#edf3f5;
-      font:16px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif }
-    main { width:min(calc(100vw - 32px),420px); padding:clamp(24px,6vw,40px); background:#fff;
-      border-radius:24px; box-shadow:0 12px 54px #233e4d0d; border:1px solid #d8e4e9 }
-    header { display:flex; align-items:center; gap:11px }
-    h1 { margin:0; font-size:clamp(26px,6vw,32px); line-height:1.15; letter-spacing:-.05em }
-    em { color:#117572 }
-    label { display:block; padding:32px 0 8px; font-size:14px; font-weight:600 }
-    input,button { width:100%; border-radius:10px; padding:13px 16px; line-height:1.45; font:inherit }
-    input { background:#f9fbfc; border:1px solid #c5d6de; color:inherit }
-    input:focus-visible,button:focus-visible { outline:3px solid #91dad7; outline-offset:2px }
-    button { margin-top:16px; background:#124958; color:white; cursor:pointer; font-weight:600; border:none }
-    button:hover { background:#116465 }
-    button:disabled { opacity:.65; cursor:wait }
-    p { margin:14px 0 0; font-size:13px; color:#506978; text-align:center }
-    [data-error] { color:#a53430 }
-  </style>
-  <script src="./unlock.js?v=34ff66c572483538" defer></script>
+  <title>OmniNWM-fast: Real-Time Interactive 4D World Modeling for Autonomous Driving</title>
+  <meta name="description" content="OmniNWM-fast decouples causal scene evolution from free-viewpoint rendering and 3D sensor queries.">
+  <meta name="color-scheme" content="light">
+  <meta name="theme-color" content="#f2f5f7">
+  <link rel="icon" href="mark.svg?v=2" type="image/svg+xml">
+  <link rel="stylesheet" href="style.css?v=16">
+  <link rel="stylesheet" href="experiments.css?v=18">
+  <link rel="stylesheet" href="throughput.css?v=2">
+  <script src="throughput.js?v=4" defer></script>
+  <script src="teaser-video/street-data.js?v=1" defer></script>
+  <script src="teaser-video/street.js?v=1" defer></script>
+  <script src="page.js?v=8" defer></script>
+  <link rel="stylesheet" href="replay.css?v=24">
+  <script src="trajectory-data.js?v=2" defer></script>
+  <script src="experiments.js?v=38" defer></script>
+  <script src="replay.js?v=19" defer></script>
+  <script src="replays/val9/frames.js?v=6" defer></script>
+  <script src="replays/val10/frames.js?v=6" defer></script>
+  <script src="replays/val25/frames.js?v=6" defer></script>
+  <script src="replays/scenes.js?v=3" defer></script>
+  <script src="viewer.js?v=8" defer></script>
 </head>
-<body>
-  <main>
-    <header>
-      <svg width="40" height="40" viewBox="0 0 64 64" aria-hidden="true">
-        <path fill="#183c50" d="M13.6 54.6 C4.1 51.6 2.5 43.6 5.4 33.6 L8.1 24.6 C11.8 12 22.9 5 37 5 H42 C56.2 5 62 13.1 59 24.3 L55.5 37 C51.9 50 42.2 57.8 28.5 58.7 C30.8 53.3 34.2 48.2 38.1 44 C42.1 40.1 44.3 37.4 46.1 31 L47.8 24.8 C49.2 19.8 46.8 17 41.3 17 H37.5 C29.4 17 23.4 21.3 21.4 28.9 L19.5 35.9 C18.4 40 18.9 42.5 21.2 44.5 C17.6 47.9 15.3 51.1 13.6 54.6 Z"/>
-        <path fill="#008b86" d="M6.7 59 C13.3 47.2 21.6 42.4 29.3 37.8 C35.4 34.1 38.9 31.4 38 25 C43.8 32.1 39.7 38.7 33.8 43.6 C27.7 48.8 24.2 53.8 22.7 59 Z"/>
-      </svg>
-      <h1>OmniNWM<em>-fast</em></h1>
-    </header>
-    <form>
-      <label for="password">Project password</label>
-      <input type="password" id="password" autocomplete="current-password" required autofocus>
-      <button disabled>View project</button>
-      <p id="status" aria-live="polite">Preparing secure access…</p>
-    </form>
-    <noscript>Enable JavaScript to open the project.</noscript>
-  </main>
+<body id="overview">
+<svg xmlns="http://www.w3.org/2000/svg" style="display:none" aria-hidden="true">
+  <symbol id="arrow" viewBox="0 0 24 24"><path d="M5.5 18.5 18 6M6.5 6H18v11.5"/></symbol>
+  <symbol id="expand" viewBox="0 0 24 24"><path d="M4 9V4h5m6 0h5v5m0 6v5h-5m-6 0H4v-5"/></symbol>
+  <symbol id="restore" viewBox="0 0 24 24"><path d="M4 9h5V4m6 0v5h5m0 6h-5v5m-6 0v-5H4"/></symbol>
+  <symbol id="play" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M5 3.7q0-1.6 1.6-.8l14 8.2q1.3.9 0 1.8l-14 8.2q-1.6.8-1.6-.8z"/></symbol>
+  <symbol id="pause" viewBox="0 0 24 24"><path stroke-width="4.6" stroke-linecap="butt" d="M7.5 3v18m9-18V3"/></symbol>
+</svg>
+<header>
+  <div class="wrap mast">
+    <a class="brand" href="#overview"><img src="mark.svg?v=2" width="30" height="30" alt="">OmniNWM-fast</a>
+    <nav aria-label="Main">
+      <a href="#overview" aria-current="location">Overview</a>
+      <a href="#method">Method</a>
+      <a href="#results">Results</a>
+    </nav>
+  </div>
+</header>
+<main>
+  <section class="hero" aria-label="Overview">
+    <button class="street-toggle" type="button" hidden aria-label="Pause point cloud animation" title="Pause point cloud animation"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#pause"/></svg></button>
+    <img class="hero-art" src="figures/street.png" width="1800" height="1080" fetchpriority="high" alt="A point cloud of traffic on a city street, projected from generated RGB and depth.">
+    <div class="wrap hero-copy">
+      <h1 aria-label="OmniNWM-fast: Real-Time Interactive 4D World Modeling for Autonomous Driving">OmniNWM<span>-fast</span>
+        <span class="tagline">Real-Time Interactive 4D World Modeling for Autonomous Driving</span>
+      </h1>
+      <p class="abstract">OmniNWM-fast generates a 4D driving scene from a single image and an ego trajectory. The scene supports independent camera views, 3D semantic occupancy, and LiDAR simulation.</p>
+      <div class="project-links">
+        <a href="https://github.com/Ma-Zhuang/OmniNWM/tree/fast" target="_blank" rel="noopener">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m7 6-6 6 6 6m10-12 6 6-6 6M14 3l-4 18"/></svg>
+          Code
+        </a>
+        <a href="https://huggingface.co/Arlolo0/omninwm-fast/tree/main" target="_blank" rel="noopener">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 15v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4"/></svg>
+          Weights
+        </a>
+        <a href="paper.pdf" target="_blank" rel="noopener" title="Read the paper (PDF)">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8zm0 0v6h6M8 12h8m-8 4h6"/></svg>
+          Paper
+        </a>
+        <a href="https://arxiv.org/abs/2612.46525" target="_blank" rel="noopener" title="View on arXiv">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.8423 0a1.0037 1.0037 0 0 0-.922.6078c-.1536.3687-.0438.6275.2938 1.1113l6.9185 8.3597-1.0223 1.1058a1.0393 1.0393 0 0 0 .003 1.4229l1.2292 1.3135-5.4391 6.4444c-.2803.299-.4538.823-.2971 1.1986a1.0253 1.0253 0 0 0 .9585.635.9133.9133 0 0 0 .6891-.3405l5.783-6.126 7.4902 8.0051a.8527.8527 0 0 0 .6835.2597.9575.9575 0 0 0 .8777-.6138c.1577-.377-.017-.7502-.306-1.1407l-7.0518-8.3418 1.0632-1.13a.9626.9626 0 0 0 .0089-1.3165L4.6336.4639s-.3733-.4535-.768-.463zm0 .272h.0166c.2179.0052.4874.2715.5644.3639l.005.006.0052.0055 10.169 10.9905a.6915.6915 0 0 1-.0072.945l-1.0666 1.133-1.4982-1.7724-8.5994-10.39c-.3286-.472-.352-.6183-.2592-.841a.7307.7307 0 0 1 .6704-.4401Zm14.341 1.5701a.877.877 0 0 0-.6554.2418l-5.6962 6.1584 1.6944 1.8319 5.3089-6.5138c.3251-.4335.479-.6603.3247-1.0292a1.1205 1.1205 0 0 0-.9763-.689zm-7.6557 12.2823 1.3186 1.4135-5.7864 6.1295a.6494.6494 0 0 1-.4959.26.7516.7516 0 0 1-.706-.4669c-.1119-.2682.0359-.6864.2442-.9083l.0051-.0055.0047-.0055z" fill="#b31b1b" stroke="none"/></svg>
+          arXiv
+        </a>
+      </div>
+    </div>
+    <div class="wrap comparison">
+      <h2>OmniNWM-fast <span>vs.</span> OmniDreams</h2>
+      <dl class="stats">
+        <div class="lead-result"><dt>Lower 16-second FVD</dt><dd>70.3<small>%</small></dd><p>559.50 → 165.96 · 4 steps</p></div>
+        <div><dt>Lower 17-frame FID</dt><dd>33.7<small>%</small></dd><p>6.95 → 4.61 · 4 steps</p></div>
+        <div><dt>Lower 17-frame FVD</dt><dd>34.7<small>%</small></dd><p>64.66 → 42.20 · 4 steps</p></div>
+        <div><dt>Projected generation throughput</dt><dd>2.3<small>×</small></dd><p>13.50 → 31.5 FPS · 2 steps</p></div>
+      </dl>
+      <p class="comparison-note">OmniNWM-fast uses ego motion alone for trajectory control. OmniDreams also uses HD maps. Short-window scores cover 1,987 non-overlapping clips at 224 × 400. The 16-second score covers 150 nuScenes validation rollouts. At 448 × 800, the rates compare our projected steady-state RGB stream with the OmniDreams estimate for 17-frame clips on eight H100s.</p>
+    </div>
+  </section>
+
+  <section class="wrap section" id="teaser">
+    <div class="heading"><h2>Interactive 4D driving</h2></div>
+    <p class="sensor-comparison">At 16 seconds, front-view occupancy IoU rises from 11.8% to <b>20.97%</b> (1.78×), and LiDAR recall at 1–50 m rises from 21.92% to <b>43.86%</b> (2.00×), relative to OmniDreams with DAV2/SF and frozen sensor heads.</p>
+    <div class="film teaser single" id="teaser-film">
+      <video src="media/teaser.mp4?v=fig2-c7b4b8b2" poster="media/teaser.jpg?v=207-dfaa689c" width="1920" height="1080" controls controlslist="nodownload" playsinline preload="metadata" aria-label="OmniNWM-fast driving, 4D reconstruction, bullet time and view refinement with English narration" aria-describedby="voice-credit"></video>
+    </div>
+    <p class="note" id="voice-credit">The recorded demo shows the earlier throughput figures. See <a href="#efficiency">updated streaming rates</a> and the <a href="figures/paper/fig1_teaser.pdf">current paper teaser</a>. AI-generated English narration by OpenAI’s Marin voice.</p>
+  </section>
+
+  <section class="wrap section" id="method">
+    <div class="heading">
+      <h2>Methodology</h2>
+    </div>
+    <figure class="architecture" id="paper-fig-2">
+      <a href="figures/paper/fig2_architecture.pdf" target="_blank" rel="noopener" aria-label="Open the full-resolution architecture figure">
+        <img src="figures/architecture.png?v=98ad1acb" loading="lazy" width="3222" height="1628" alt="A causal multimodal transformer generates RGB, depth and semantics. Its outputs update a 4D Gaussian field and feed separate Cartesian occupancy and polar LiDAR branches.">
+      </a>
+      <figcaption>Causal multimodal generation, streaming 4D Gaussians and joint front-view sensor prediction.</figcaption>
+    </figure>
+    <figure class="architecture" id="paper-fig-3">
+      <a href="figures/paper/fig3_training_pipeline.pdf" target="_blank" rel="noopener" aria-label="Open the full-resolution training pipeline">
+        <img src="figures/training-pipeline.png" loading="lazy" width="3222" height="974" alt="Stages 1–3 distill the causal generator. Stage 4 calibrates RGB while preserving metric depth and semantics.">
+      </a>
+      <figcaption>Four-stage causal distillation and geometry-protected FD calibration.</figcaption>
+    </figure>
+  </section>
+
+  <section class="wrap section" id="results">
+    <div class="heading">
+      <h2>Visual Results</h2>
+    </div>
+    <div class="jump" aria-label="Visual results">
+      <a href="#demos">Navigation &amp; Control</a>
+      <a href="#views">4D Views</a>
+      <a href="#forecasts">Video Quality</a>
+      <a href="#trajectory">Trajectory</a>
+      <a href="#depth">Depth</a>
+      <a href="#semantics">Semantics</a>
+      <a href="#long">Long Horizon</a>
+      <a href="#sensors">3D Sensors</a>
+      <a href="#efficiency">Throughput</a>
+      <a href="#ablation">Ablations</a>
+    </div>
+    <article class="experiment" id="demos">
+      <div class="split-head"><h3>Streaming 4D Navigation</h3></div>
+      <div class="player" id="player" role="group" aria-label="Driving replay">
+        <div class="scenes" role="group" aria-label="Choose a nuScenes replay">
+          <button data-id="9" aria-pressed="true" aria-label="Tree-lined road"><img src="media/scene9.jpg" alt=""><b>Tree-lined road</b></button>
+          <button data-id="10" aria-pressed="false" aria-label="Office district"><img src="media/scene10.jpg" alt=""><b>Office district</b></button>
+          <button data-id="25" aria-pressed="false" aria-label="City plaza"><img src="media/scene25.jpg" alt=""><b>City plaza</b></button>
+          <button data-id="1066" aria-pressed="false" aria-label="Night corridor"><img src="media/scene1066.jpg" alt=""><b>Night corridor</b></button>
+          <button data-id="1069" aria-pressed="false" aria-label="Night turn"><img src="media/scene1069.jpg" alt=""><b>Night turn</b></button>
+          <button data-id="0625" aria-pressed="false" aria-label="Wet boulevard"><img src="media/scene0625.jpg" alt=""><b>Wet boulevard</b></button>
+          <button data-id="0904" aria-pressed="false" aria-label="Rainy traffic"><img src="media/scene0904.jpg" alt=""><b>Rainy traffic</b></button>
+          <button data-id="0795" aria-pressed="false" aria-label="Busy junction"><img src="media/scene0795.jpg" alt=""><b>Busy junction</b></button>
+          <button data-id="0101" aria-pressed="false" aria-label="Mixer truck"><img src="media/scene0101.jpg" alt=""><b>Mixer truck</b></button>
+          <button data-id="0555" aria-pressed="false" aria-label="Crosswalk"><img src="media/scene0555.jpg" alt=""><b>Crosswalk</b></button>
+          <button data-id="0519" aria-pressed="false" aria-label="Flyover"><img src="media/scene0519.jpg" alt=""><b>Flyover</b></button>
+        </div>
+        <div class="replay-toolbar">
+          <div class="replay-title"><strong>Tree-lined road</strong><span>Keyboard control</span></div>
+        </div>
+        <div class="dashboard">
+          <div class="replay-layout">
+            <div class="drive-column">
+              <figure class="initial-condition">
+                <figcaption>INITIAL CONDITION</figcaption>
+                <img class="initial" width="370" height="207" alt="Initial front camera view">
+                <div class="initial-info">Front camera</div>
+              </figure>
+              <section class="drive-controls" aria-label="Drive controls">
+                <h4>DRIVE CONTROLS<span>Keyboard</span></h4>
+                <div class="keys" aria-label="Recorded key inputs">
+                  <kbd data-key="w">W<span>Forward</span></kbd>
+                  <kbd data-key="a">A<span>Left</span></kbd>
+                  <kbd data-key="s">S<span>Brake</span></kbd>
+                  <kbd data-key="d">D<span>Right</span></kbd>
+                  <kbd data-key="b">Shift<span>Boost</span></kbd>
+                </div>
+                <div class="speed-readout">
+                  <h5>SPEED</h5>
+                  <div class="velocity"><b data-value="speed"></b>km/h<span data-value="mps"></span></div>
+                  <svg class="speed-plot" viewBox="36 808 340 80" role="img" aria-label="Speed history">
+                    <path stroke="#26394a" d="M43 819H369 M43 849H369 M43 879H369"/>
+                    <polyline class="history" fill="none" stroke="#60e6d0" stroke-width="3"/>
+                    <circle fill="#60e6d0" r="5"/>
+                  </svg>
+                </div>
+                <dl class="drive-values">
+                  <dt>Lateral offset</dt><dd data-value="lateral"></dd>
+                  <dt>Yaw rate</dt><dd data-value="yaw"></dd>
+                  <dt>Drive state</dt><dd data-value="state"></dd>
+                </dl>
+              </section>
+            </div>
+            <div class="predictions">
+              <figure class="rgb">
+                <figcaption>GENERATED RGB<span data-value="frame"></span></figcaption>
+                <img data-channel="rgb" width="834" height="465" alt="Generated RGB with the commanded route">
+                <svg class="road-ribbon" viewBox="0 0 800 448" preserveAspectRatio="none" aria-hidden="true">
+                  <polygon fill="#319fff" fill-opacity="0.4784"/>
+                </svg>
+              </figure>
+              <figure class="replay-map">
+                <figcaption class="viewer-head">
+                  GLOBAL GAUSSIAN MAP
+                  <span class="map-tools">
+                    <button type="button" data-top>Top view</button>
+                    <button type="button" data-reset>Reset</button>
+                    <button type="button" data-focus aria-label="Enlarge map" title="Enlarge map" aria-pressed="false"><svg aria-hidden="true"><use href="#expand"/></svg></button>
+                  </span>
+                </figcaption>
+                <canvas tabindex="0" aria-label="Incremental global Gaussian map. Drag to rotate, right-drag to pan, scroll or pinch to zoom. Arrow keys rotate, plus and minus zoom. Space toggles playback."></canvas>
+                <div class="view-hint">Drag to rotate · Scroll or pinch to zoom</div>
+              </figure>
+            </div>
+            <div class="reconstruction">
+              <section class="rig" aria-label="Reconstruction camera">
+                <h4>CAMERA CONTROLS<span>Reconstruction</span></h4>
+                <svg viewBox="1272 115 282 107" role="img" aria-label="Reconstruction camera position">
+                  <rect x="1273" y="116" width="280" height="105" rx="8" fill="#0c1520" stroke="#26374a"/>
+                  <path stroke="#425672" d="M1290 169H1536 M1413 123V215"/>
+                  <path stroke="#607796" d="M1291 165v8 M1352 165v8 M1413 165v8 M1474 165v8 M1535 165v8 M1409 125h8 M1409 147h8 M1409 169h8 M1409 191h8 M1409 213h8"/>
+                  <polygon fill="#60e6d0" points="0,-15 -8,6 0,3 8,6"/>
+                </svg>
+                <dl>
+                  <dt>Horizontal</dt><dd data-value="horizontal"></dd>
+                  <dt>Vertical</dt><dd data-value="vertical"></dd>
+                </dl>
+              </section>
+              <figure class="raw">
+                <figcaption>RECONSTRUCTED VIEW<span>Raw</span></figcaption>
+                <img data-channel="raw" width="642" height="365" alt="Raw 4D reconstruction">
+              </figure>
+              <figure class="refined">
+                <figcaption>REFINED VIEW</figcaption>
+                <img data-channel="refined" width="642" height="365" alt="Refined reconstruction">
+              </figure>
+            </div>
+            <div class="replay-sensors">
+              <figure class="depth">
+                <figcaption>GENERATED DEPTH</figcaption>
+                <img data-channel="depth" width="410" height="227" alt="Generated metric depth">
+              </figure>
+              <figure class="semantics">
+                <figcaption>GENERATED SEMANTICS</figcaption>
+                <img data-channel="semantics" width="410" height="227" alt="Semantic segmentation">
+              </figure>
+              <figure class="occupancy">
+                <figcaption>OCCUPANCY</figcaption>
+                <img data-channel="occupancy" width="546" height="214" alt="Semantic occupancy">
+              </figure>
+              <figure class="lidar">
+                <figcaption>LiDAR</figcaption>
+                <img data-channel="lidar" width="546" height="214" alt="LiDAR returns">
+              </figure>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="split-head" id="control">
+        <h4>Interactive Counterfactual Control</h4>
+        <div class="picker" id="control-scene-pick"></div>
+      </div>
+      <div class="picker depth-controls" id="control-pick"></div>
+      <p class="description">Each set starts from the same camera image. Compare alternate routes, braking and steering commands at the same point in time.</p>
+      <div class="film" id="control-film">
+        <video playsinline muted controls loop preload="none" width="1674" height="308" poster="experiments/actions-9-rgb.jpg?v=3" src="experiments/actions-9-rgb.mp4?v=3" aria-label="Three commands from a shared reference"></video>
+      </div>
+    </article>
+
+    <article class="experiment" id="views">
+      <h3>4D Reconstruction and View Refinement</h3>
+      <div class="view-highlights">
+        <figure>
+          <figcaption>Streaming reconstruction</figcaption>
+          <video playsinline muted controls loop preload="none" width="1308" height="432" poster="media/drive-map.jpg" src="media/drive-map.mp4" aria-label="A growing Gaussian map alongside a refined view of the drive"></video>
+        </figure>
+        <figure>
+          <figcaption>Move the camera, freeze the scene</figcaption>
+          <video playsinline muted controls loop preload="none" width="1308" height="432" poster="media/drive-viewpoint.jpg" src="media/drive-viewpoint.mp4" aria-label="A camera moving sideways through a frozen junction"></video>
+        </figure>
+      </div>
+      <div class="split-head">
+        <h4>Explore the reconstruction</h4>
+        <div class="picker" id="map-pick"></div>
+      </div>
+      <p class="description">The map grows with each prediction. Pause the sequence and rotate the scene below to inspect the reconstruction at that instant.</p>
+      <div id="map-sync">
+        <div class="film" id="map-film">
+          <video playsinline muted controls loop preload="none" width="1752" height="324" poster="experiments/map-0039.jpg?v=3" src="experiments/map-0039.mp4?v=3" aria-label="Map accumulation and novel-view refinement"></video>
+        </div>
+        <div class="film" id="explore">
+          <div class="viewer-head">
+            <h4>Free Viewpoint</h4>
+            <div><button type="button" id="top-view">Top view</button><button type="button" id="reset-view">Reset view</button></div>
+          </div>
+          <canvas tabindex="0" aria-label="3D reconstruction. Drag to rotate, right-drag to pan, scroll to zoom. Arrow keys rotate, plus and minus zoom."></canvas>
+          <div class="view-hint">Drag to rotate · Scroll or pinch to zoom</div>
+        </div>
+      </div>
+      <div class="split-head">
+        <h4>Bullet-Time Viewpoint Sweeps</h4>
+        <div class="picker" id="view-pick"></div>
+      </div>
+      <p class="description">The camera moves laterally while scene time remains fixed.</p>
+      <div class="film" id="view-film">
+        <video playsinline muted controls loop preload="none" width="2424" height="448" poster="experiments/sweep-lama-0770.jpg?v=3" src="experiments/sweep-lama-0770.mp4?v=3" aria-label="Lateral camera sweep with LaMa and the final refiner"></video>
+      </div>
+    </article>
+
+    <article class="experiment" id="forecasts">
+      <div class="split-head"><h3>Video Generation Quality</h3></div>
+      <div class="picker" id="streams">
+        <div class="picker" id="drive-pick"></div>
+      </div>
+      <div class="film" id="forecast-film">
+        <video playsinline muted controls loop preload="none" width="2424" height="448" poster="experiments/dreams-0916.jpg?v=matched17" src="experiments/dreams-0916.mp4?v=matched17" aria-label="GT, OmniDreams with HD map and OmniNWM-fast"></video>
+      </div>
+    </article>
+
+    <article class="experiment" id="trajectory">
+      <div class="split-head">
+        <h3>Trajectory Control Accuracy</h3>
+        <div class="picker" id="trajectory-scene-pick"></div>
+      </div>
+      <div class="picker depth-controls" id="trajectory-pick"></div>
+      <p class="description">Follow each camera path from above. The dots show where the cameras are now.</p>
+      <div class="film" id="trajectory-film">
+        <video playsinline muted controls loop preload="none" width="3048" height="336" poster="experiments/trajectory-matched.jpg?v=3" src="experiments/trajectory-matched.mp4?v=3" aria-label="Synchronized front-camera predictions and recorded views"></video>
+      </div>
+      <p class="trajectory-note">We use COLMAP to recover each path from the front view and align it to GT with Sim(3). The published OmniNWM (6-View) scores use multiple cameras.</p>
+    </article>
+
+    <article class="experiment" id="depth">
+      <div class="split-head" id="alignment"><h3>Metric Depth</h3></div>
+      <div class="picker depth-controls">
+        <div class="picker" id="depth-pick"></div>
+        <div class="picker" id="depth-method"></div>
+      </div>
+      <div class="film" id="depth-film">
+        <video playsinline muted controls loop preload="none" width="2400" height="896" poster="experiments/depth-0916.jpg?v=matched17" src="experiments/depth-0916.mp4?v=matched17" aria-label="Ground-truth LiDAR, Depth Anything V2 and OmniNWM-fast depth"></video>
+      </div>
+      <div class="depth-key">
+        <span id="depth-note" role="status"></span>
+        <span class="depth-scale" aria-label="Logarithmic depth scale from 1 to 80 meters">1 m<i></i>80 m</span>
+      </div>
+    </article>
+
+    <article class="experiment" id="semantics">
+      <div class="split-head">
+        <h3>Semantic Alignment</h3>
+        <div class="picker" id="semantics-pick"></div>
+      </div>
+      <div class="picker depth-controls" id="semantics-method"></div>
+      <div class="film" id="semantics-film">
+        <video playsinline muted controls loop preload="none" width="2400" height="896" poster="experiments/semantics-0795.jpg?v=3" src="experiments/semantics-0795.mp4?v=3" aria-label="GT, OmniDreams + DAV2/SF and OmniNWM-fast"></video>
+      </div>
+      <p class="semantic-note">SegFormer infers labels from generated RGB. OmniNWM-fast generates both together.</p>
+    </article>
+
+    <article class="experiment" id="long">
+      <div class="split-head">
+        <h3>Long-Horizon Rollout Stability</h3>
+        <div class="picker" id="long-scene-pick"></div>
+      </div>
+      <div class="picker depth-controls" id="long-pick"></div>
+      <p class="description">Follow the drive from a single starting image, without further camera input.</p>
+      <div class="film" id="long-film">
+        <video playsinline muted controls loop preload="none" width="1224" height="224" poster="experiments/long-0559.jpg?v=3" src="experiments/long-0559.mp4?v=3" aria-label="GT camera, causal teacher and OmniNWM-fast"></video>
+      </div>
+    </article>
+
+    <article class="experiment" id="sensors">
+      <div class="split-head">
+        <h3>3D Occupancy and LiDAR Outputs</h3>
+        <div class="picker" id="sensor-pick"></div>
+      </div>
+      <p class="description">Compare the generated road, occupied space and LiDAR returns with the recorded drive. The reference sensors update at different rates.</p>
+      <div class="film" id="sensor-film">
+        <video playsinline muted controls loop preload="none" width="1800" height="672" poster="experiments/sensor-0109.jpg?v=spatial3-surroundocc" src="experiments/sensor-0109.mp4?v=spatial3-surroundocc" aria-label="GT and OmniNWM-fast RGB, occupancy and LiDAR"></video>
+      </div>
+      <h4 class="lite-title">Front-view predictions</h4>
+      <p class="description">The lightweight sensor head predicts occupancy and LiDAR from the same front camera stream.</p>
+      <figure class="lite-scene"><div>
+        <figure><img loading="lazy" src="figures/lite/scene-0562_f024_rgb.webp" alt="Generated front-camera image"><figcaption>Generated RGB</figcaption></figure>
+        <figure><img loading="lazy" src="figures/lite/scene-0562_f024_occ.webp" alt="Oblique view of predicted semantic voxels within the camera frustum"><figcaption>Semantic occupancy</figcaption></figure>
+        <figure><img loading="lazy" src="figures/lite/scene-0562_f024_lidar.webp" alt="Predicted LiDAR returns projected onto the generated RGB image"><figcaption>LiDAR on RGB</figcaption></figure>
+      </div></figure>
+      <figure class="lite-scene"><div>
+        <figure><img loading="lazy" src="figures/lite/scene-0559_f047_rgb.webp" alt="Generated front-camera image"><figcaption>Generated RGB</figcaption></figure>
+        <figure><img loading="lazy" src="figures/lite/scene-0559_f047_occ.webp" alt="Oblique view of predicted semantic voxels within the camera frustum"><figcaption>Semantic occupancy</figcaption></figure>
+        <figure><img loading="lazy" src="figures/lite/scene-0559_f047_lidar.webp" alt="Predicted LiDAR returns projected onto the generated RGB image"><figcaption>LiDAR on RGB</figcaption></figure>
+      </div></figure>
+    </article>
+
+    <article class="experiment" id="efficiency">
+      <h3 class="group-title" id="numbers-heading">System Throughput</h3>
+      <p class="description">On eight H100 SXM5 GPUs, projected RGB throughput rises from 19.2 FPS at four steps to 31.5 FPS at two (1.64×). Decoding RGB, depth and semantics with the native VAE projects 15.9 and 23.5 FPS, respectively.</p>
+      <div class="throughput" hidden>
+        <div class="speed-panel">
+          <div class="speed-dial">
+            <svg viewBox="0 0 360 248" aria-hidden="true">
+              <defs>
+                <linearGradient id="speed-gradient" x1="0" x2="1" y1="0" y2="0">
+                  <stop stop-color="#365d89"/><stop offset=".5" stop-color="#447d97"/><stop offset="1" stop-color="#1b747a"/>
+                </linearGradient>
+              </defs>
+              <g class="dial-ticks"></g>
+              <path class="dial-track" d="M65.685 230 A132 132 0 1 1 294.315 230"/>
+              <path class="dial-value" d="M65.685 230 A132 132 0 1 1 294.315 230" pathLength="100"/>
+              <g class="dial-tip"><circle cx="180" cy="32" r="6"/></g>
+              <text class="dial-number" x="180" y="171"></text>
+              <text class="dial-unit" x="180" y="196">FPS</text>
+            </svg>
+            <div class="dial-model"></div>
+            <div class="speed-ratio">
+              <output aria-live="polite"></output> vs.
+              <select aria-label="Reference model for throughput ratio"></select>
+            </div>
+          </div>
+          <div class="speed-plot-area">
+            <div class="speed-head">
+              <h4>Video generation</h4>
+              <span>8 × H100 &nbsp;·&nbsp; 448 × 800</span>
+            </div>
+            <div class="speed-rows" role="group" aria-label="Select a model to compare throughput"></div>
+            <p>Our rates project steady-state BF16 RGB generation and native VAE decoding in four-frame blocks. Baseline estimates use 17-frame clips, including the conditioning frame.</p>
+          </div>
+        </div>
+        <dl class="pipeline-rates">
+          <div data-stage="vae">
+            <dt><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m2 7 10-5 10 5-10 5zM2 12l10 5 10-5M2 17l10 5 10-5"/></svg>Streaming VAE</dt>
+            <dd></dd><dd>8 H100s · 8 parallel streams</dd>
+          </div>
+          <div data-stage="raster">
+            <dt><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8V3h5m8 0h5v5M3 16v5h5m8 0h5v-5"/><path stroke-width="2.8" d="M8 8h.01M12 8h.01M16 8h.01M8 12h.01M12 12h.01M16 12h.01M8 16h.01M12 16h.01M16 16h.01"/></svg>4D Gaussian rasterization</dt>
+            <dd></dd><dd>1 H100 · Raw view</dd>
+          </div>
+          <div data-stage="query">
+            <dt><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M1.5 12Q12-3 22.5 12 12 27 1.5 12Z"/><circle cx="12" cy="12" r="3.5"/></svg>Refined view query</dt>
+            <dd></dd><dd>1 H100 · Uncached</dd>
+          </div>
+          <div data-stage="sensors">
+            <dt><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><circle cx="12" cy="12" r="5.5"/><path d="m12 12 8-8"/><circle cx="12" cy="12" r="1"/></svg>Occupancy + LiDAR</dt>
+            <dd></dd><dd>Lite · 11.04 ms median on one accelerator</dd>
+          </div>
+        </dl>
+      </div>
+      <details class="speed-data" open>
+      <summary>Full benchmark table</summary>
+      <div class="results-sheet">
+        <table aria-labelledby="numbers-heading">
+          <colgroup><col class="label"><col span="5"></colgroup>
+          <tbody>
+            <tr class="group"><th scope="rowgroup" colspan="6">Generation, decoding and queries<span>448 × 800 · H100 unless noted</span></th></tr>
+            <tr class="columns"><th scope="col" colspan="3">Pipeline stage / operation</th><th scope="col">Devices</th><th scope="col">Steps</th><th scope="col">Rate ↑</th></tr>
+            <tr><th scope="row" colspan="3">OmniNWM</th><td data-label="Devices">8</td><td data-label="Steps">50</td><td data-label="Rate ↑">1.24 FPS</td></tr>
+            <tr><th scope="row" colspan="3">Causal teacher</th><td data-label="Devices">8</td><td data-label="Steps">50</td><td data-label="Rate ↑">1.40 FPS</td></tr>
+            <tr><th scope="row" colspan="3">OmniDreams</th><td data-label="Devices">8</td><td data-label="Steps">2</td><td data-label="Rate ↑">13.50 FPS</td></tr>
+            <tr class="featured"><th scope="row" colspan="3">OmniNWM-fast</th><td data-label="Devices">8</td><td data-label="Steps">4</td><td data-label="Rate ↑">19.2 FPS</td></tr>
+            <tr class="featured"><th scope="row" colspan="3">OmniNWM-fast</th><td data-label="Devices">8</td><td data-label="Steps">2</td><td data-label="Rate ↑">31.5 FPS</td></tr>
+            <tr data-stage="vae"><th scope="row" colspan="3">Streaming VAE decoding · 8 parallel streams</th><td data-label="Devices">8</td><td data-label="Steps">—</td><td data-label="Rate ↑">23.60 FPS</td></tr>
+            <tr data-stage="raster"><th scope="row" colspan="3">4D Gaussian rasterization</th><td data-label="Devices">1</td><td data-label="Steps">—</td><td data-label="Rate ↑">321.08 Hz</td></tr>
+            <tr data-stage="query" class="featured"><th scope="row" colspan="3">Uncached novel-view query with refinement</th><td data-label="Devices">1</td><td data-label="Steps">—</td><td data-label="Rate ↑">29.00 Hz</td></tr>
+            <tr data-stage="sensors"><th scope="row" colspan="3">Joint front-view occupancy and LiDAR · Lite · pre-generated inputs</th><td data-label="Devices">1 accelerator</td><td data-label="Steps">—</td><td data-label="Rate ↑">90.58 Hz</td></tr>
+          </tbody>
+        </table>
+      </div>
+      </details>
+      <div class="split-head" id="sampling">
+        <h4>Two vs. Four Denoising Steps</h4>
+        <div class="picker" id="sampling-pick"></div>
+      </div>
+      <p class="description">Both models follow the same trajectory in each pair. Playback is synchronized so you can compare visual quality at the same instant.</p>
+      <div class="film" id="sampling-film">
+        <video playsinline muted controls loop preload="none" width="1600" height="376" poster="experiments/steps-val99.jpg?v=3" src="experiments/steps-val99.mp4?v=3" aria-label="Two-step and four-step forecasts on the same route"></video>
+      </div>
+    </article>
+
+    <article class="experiment" id="ablation">
+      <h3 class="group-title">Ablation Studies</h3>
+      <div class="split-head">
+        <h4>Distillation and FD Calibration</h4>
+        <div class="picker" id="training-scene-pick"></div>
+      </div>
+      <div class="picker depth-controls" id="training-pick"></div>
+      <p class="description">Choose an earlier training stage to compare its predictions with Stage 4 on the same trajectory.</p>
+      <div class="film" id="training-film">
+        <video playsinline muted controls loop preload="none" width="1824" height="336" poster="experiments/ablation-0559.jpg?v=3" src="experiments/ablation-0559.mp4?v=3" aria-label="Training stages on the same drive"></video>
+      </div>
+      <div class="split-head">
+        <h4>Geometry-Protected FD Calibration</h4>
+        <div class="picker" id="stage-pick"></div>
+      </div>
+      <p class="description">These additional development examples compare RGB, depth and semantics before and after calibration.</p>
+      <div class="film" id="stage-film">
+        <video playsinline muted controls loop preload="none" width="2424" height="676" poster="experiments/stage-94.jpg?v=3" src="experiments/stage-94.mp4?v=3" aria-label="Matched 65-frame checkpoint comparison"></video>
+      </div>
+      <div class="split-head" id="refinement-components">
+        <h4>4D Refinement Components</h4>
+      </div>
+      <p class="description">Both edges of the reconstructed view are masked. Switch components to see how the refiner fills the gaps using earlier views.</p>
+      <div class="picker ablation-controls">
+        <div class="picker" id="component-pick"></div>
+        <div class="picker" id="component-method"></div>
+      </div>
+      <div class="film" id="component-film">
+        <video playsinline muted controls loop preload="none" width="2400" height="896" poster="experiments/components-494.jpg?v=3" src="experiments/components-494.mp4?v=3" aria-label="Masked views and refinement with and without dynamic veto"></video>
+      </div>
+      <div class="split-head" id="sensor-adaptation">
+        <h4>Sensor Adaptation</h4>
+      </div>
+      <p class="description">See how training on generated frames changes predictions around cars and curbs.</p>
+      <div class="picker ablation-controls">
+        <div class="picker" id="spatial-pick"></div>
+        <div class="picker" id="spatial-method"></div>
+      </div>
+      <div class="film" id="spatial-film">
+        <video playsinline muted controls loop preload="none" width="1440" height="540" poster="experiments/adaptation-0039.jpg?v=spatial3-surroundocc" src="experiments/adaptation-0039.mp4?v=spatial3-surroundocc" aria-label="Ground truth and predictions before and after adaptation to generated frames"></video>
+      </div>
+      <div class="split-head" id="sensor-calibration">
+        <h4>Temporal Context for LiDAR</h4>
+      </div>
+      <p class="description">Compare LiDAR predicted from a single frame with predictions that also use earlier views.</p>
+      <div class="picker ablation-controls">
+        <div class="picker" id="calibration-pick"></div>
+      </div>
+      <div class="film" id="calibration-film">
+        <video playsinline muted controls loop preload="none" width="1440" height="270" poster="experiments/calibration-0039.jpg?v=spatial3" src="experiments/calibration-0039.mp4?v=spatial3" aria-label="Ground truth, single-frame and streaming LiDAR"></video>
+      </div>
+    </article>
+  </section>
+  <section class="wrap section" id="reference" aria-labelledby="reference-title">
+    <div class="reference-head">
+      <h2 id="reference-title">Reference</h2>
+      <button id="copy-bibtex" type="button">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M16 5V4a1 1 0 0 0-1-1H5a2 2 0 0 0-2 2v10a1 1 0 0 0 1 1h1"/></svg>
+        <span aria-live="polite">Copy BibTeX</span>
+      </button>
+    </div>
+    <pre><code id="bibtex">@misc{li2026omninwmfastrealtimeinteractive4d,
+  title = {{OmniNWM-fast}: Real-Time Interactive {4D} World Modeling for Autonomous Driving},
+  author = {Bohan Li and Hongsi Liu and Shu Han and Baorui Peng and Hu Zhu and
+            Chao Ma and Xin Jin and Hao Zhao and Xiaokang Yang and Wenjun Zeng},
+  year = {2026},
+  eprint = {2612.46525},
+  archivePrefix = {arXiv},
+  primaryClass = {cs.CV},
+  url = {https://arxiv.org/abs/2612.46525}
+}</code></pre>
+  </section>
+</main>
+<footer><div class="wrap"><a class="brand" href="#overview"><img src="mark.svg?v=2" alt="" width="24" height="24">OmniNWM-fast</a><a href="#overview">Back to top ↑</a></div></footer>
 </body>
 </html>
